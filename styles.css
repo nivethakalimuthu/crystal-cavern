@@ -506,6 +506,72 @@ html, body {
   font-size: 0.86rem;
 }
 
+/* How To Play Panel */
+.howto-panel {
+  max-width: 680px;
+  padding: 24px 24px 20px;
+}
+
+.howto-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.howto-card {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(94, 234, 212, 0.22);
+  font-size: 0.78rem;
+  line-height: 1.42;
+  color: #cbd5e1;
+}
+
+.howto-card strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #67e8f9;
+  font-size: 0.82rem;
+}
+
+.howto-card p {
+  margin: 0;
+}
+
+.howto-card em {
+  color: #e9d5ff;
+  font-style: normal;
+}
+
+.howto-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  padding: 8px 12px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  font-size: 0.8rem;
+  color: #e0f2fe;
+}
+
+@media (max-width: 680px) {
+  .howto-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .howto-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Settings Toggles */
 .settings-list {
   display: flex;
