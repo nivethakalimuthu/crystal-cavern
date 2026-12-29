@@ -60,6 +60,11 @@ CrystalCavern.Renderer = class Renderer {
       this._drawStalactite(ctx, st, theme);
     }
 
+    // Draw environmental rune switches & energy gates
+    for (const sw of game.switches || []) {
+      this._drawSwitch(ctx, sw, time);
+    }
+
     // Draw portal
     this._drawPortal(ctx, game.portal, game.portalUnlocked, theme, time);
 
@@ -326,7 +331,7 @@ CrystalCavern.Renderer = class Renderer {
   }
 
   _drawSpikes(ctx, s) {
-    if (s.hiddenInPit) return;
+    if (s.hiddenInPit || s.disabled) return;
     const count = Math.max(2, Math.floor(s.w / 14));
     const sw = s.w / count;
     for (let i = 0; i < count; i++) {
@@ -430,6 +435,38 @@ CrystalCavern.Renderer = class Renderer {
       ctx.lineTo(-5, -2);
       ctx.closePath();
       ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawSwitch(ctx, sw, time) {
+    // Rune pressure plate
+    ctx.save();
+    ctx.fillStyle = sw.active ? '#22d3ee' : '#c084fc';
+    ctx.beginPath();
+    ctx.roundRect(sw.x, sw.active ? sw.y + 8 : sw.y, sw.w, sw.active ? 10 : sw.h, 4);
+    ctx.fill();
+
+    // Glowing rune indicator above switch
+    const pulse = 0.7 + Math.sin(time * 5) * 0.3;
+    ctx.globalAlpha = pulse;
+    ctx.fillStyle = sw.active ? '#cffafe' : '#f3e8ff';
+    ctx.beginPath();
+    ctx.arc(sw.x + sw.w * 0.5, sw.y - 8, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Energy barrier gate (visible while closed)
+    if (sw.gateX !== undefined && !sw.active) {
+      const grad = ctx.createLinearGradient(sw.gateX, sw.gateY, sw.gateX + sw.gateW, sw.gateY);
+      grad.addColorStop(0, 'rgba(192, 132, 252, 0.2)');
+      grad.addColorStop(0.5, 'rgba(232, 121, 249, 0.85)');
+      grad.addColorStop(1, 'rgba(192, 132, 252, 0.2)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(sw.gateX, sw.gateY, sw.gateW, sw.gateH);
+      ctx.strokeStyle = '#f5d0fe';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(sw.gateX + 2, sw.gateY, sw.gateW - 4, sw.gateH);
     }
     ctx.restore();
   }

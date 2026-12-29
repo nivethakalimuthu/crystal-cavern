@@ -219,6 +219,7 @@ CrystalCavern.Game = class Game {
     }));
     this.crystals = def.crystals.map((c) => new CrystalCavern.Crystal(c.x, c.y, c.type));
     this.enemies = def.enemies.map((e) => new CrystalCavern.Enemy(e));
+    this.switches = (def.switches || []).map((sw) => ({ ...sw, active: false }));
     this.portal = { ...def.portal };
     this.player.reset(def.spawn.x, def.spawn.y);
     this.player.maxHealth = def.maxHealth || CrystalCavern.CONFIG.PLAYER.MAX_HEALTH;
@@ -381,6 +382,7 @@ CrystalCavern.Game = class Game {
 
     // 5. Hazard spikes
     for (const s of this.spikes) {
+      if (s.disabled) continue;
       if (this._aabb(this.player, { x: s.x + 4, y: s.y + 4, w: s.w - 8, h: s.h - 4 })) {
         this._hurtPlayer(s.x + s.w * 0.5);
       }
@@ -456,6 +458,25 @@ CrystalCavern.Game = class Game {
         }
       }
     }
+    // 5c. Environmental rune switches
+    for (const sw of this.switches || []) {
+      if (!sw.active && this._aabb(this.player, { x: sw.x, y: sw.y - 6, w: sw.w, h: sw.h + 8 })) {
+        sw.active = true;
+        this.audio.playPortalUnlock();
+        this._spawnBurst(sw.x + sw.w * 0.5, sw.y, '#22d3ee', 16);
+        if (sw.action === 'disableSpikes' && this.spikes[sw.spikeIndex]) {
+          this.spikes[sw.spikeIndex].disabled = true;
+          this.floatingTexts.push(
+            new CrystalCavern.FloatingText(sw.x + sw.w * 0.5, sw.y - 18, 'SPIKES OFF!', '#67e8f9')
+          );
+        } else {
+          this.floatingTexts.push(
+            new CrystalCavern.FloatingText(sw.x + sw.w * 0.5, sw.y - 18, 'GATE OPEN!', '#67e8f9')
+          );
+        }
+      }
+    }
+
     // 6. Pitfall check
     if (this.player.y > this.level.worldHeight + 60) {
       this._hurtPlayer(this.player.cx, true);
@@ -557,6 +578,14 @@ CrystalCavern.Game = class Game {
       if (this._aabb(p, plat)) {
         if (p.vx > 0) p.x = plat.x - p.w;
         else if (p.vx < 0) p.x = plat.x + plat.w;
+        p.vx = 0;
+      }
+    }
+    // Block against closed environmental switch gates
+    for (const sw of this.switches || []) {
+      if (sw.gateX !== undefined && !sw.active && this._aabb(p, { x: sw.gateX, y: sw.gateY, w: sw.gateW, h: sw.gateH })) {
+        if (p.vx > 0) p.x = sw.gateX - p.w;
+        else if (p.vx < 0) p.x = sw.gateX + sw.gateW;
         p.vx = 0;
       }
     }
