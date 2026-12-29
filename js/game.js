@@ -445,6 +445,7 @@ CrystalCavern.Game = class Game {
           if (!wasOnGround) {
             p.scaleX = 1.22;
             p.scaleY = 0.82;
+            this._spawnBurst(p.cx, p.y + p.h, '#94a3b8', 4, 180);
           }
         } else if (p.vy < 0) {
           p.y = plat.y + plat.h;

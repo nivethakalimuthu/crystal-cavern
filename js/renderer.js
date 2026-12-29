@@ -347,26 +347,30 @@ CrystalCavern.Renderer = class Renderer {
 
     const cx = p.x + p.w * 0.5;
     const by = p.y + p.h;
+    const isMoving = Math.abs(p.vx) > 20;
+    const idleBob = !isMoving && p.onGround ? Math.sin(time * 3.5) * 1.2 : 0;
+    const lean = isMoving ? 0.08 : 0;
 
     ctx.save();
     ctx.translate(cx, by);
     ctx.scale(p.facing * p.scaleX, p.scaleY);
+    ctx.rotate(lean);
 
     // Subtle lantern aura
-    const aura = ctx.createRadialGradient(0, -p.h * 0.5, 4, 0, -p.h * 0.5, 44);
-    aura.addColorStop(0, theme.crystalGlow + '33');
+    const aura = ctx.createRadialGradient(12, -20 + idleBob, 2, 12, -20 + idleBob, 52);
+    aura.addColorStop(0, theme.crystalGlow + '44');
     aura.addColorStop(1, theme.crystalGlow + '00');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, -p.h * 0.5, 44, 0, Math.PI * 2);
+    ctx.arc(12, -20 + idleBob, 52, 0, Math.PI * 2);
     ctx.fill();
 
     // Cape
-    const capeSway = Math.sin(time * 10 + p.runPhase) * (Math.abs(p.vx) > 20 ? 5 : 2);
+    const capeSway = Math.sin(time * 10 + p.runPhase) * (isMoving ? 6 : 2);
     ctx.fillStyle = '#0284c7';
     ctx.beginPath();
-    ctx.moveTo(-4, -26);
-    ctx.lineTo(-16 - capeSway, -6);
+    ctx.moveTo(-4, -26 + idleBob);
+    ctx.lineTo(-17 - capeSway, -6);
     ctx.lineTo(-2, -8);
     ctx.closePath();
     ctx.fill();
@@ -374,31 +378,48 @@ CrystalCavern.Renderer = class Renderer {
     // Body / Tunic
     ctx.fillStyle = '#e2e8f0';
     ctx.beginPath();
-    ctx.roundRect(-10, -28, 20, 22, 6);
+    ctx.roundRect(-10, -28 + idleBob, 20, 22, 6);
     ctx.fill();
 
-    // Boots
-    const step = Math.abs(p.vx) > 20 && p.onGround ? Math.sin(p.runPhase * 2) * 4 : 0;
+    // Belt & satchel accent
+    ctx.fillStyle = '#7c3aed';
+    ctx.fillRect(-10, -14 + idleBob, 20, 4);
+
+    // Boots (tuck slightly while airborne)
+    const step = isMoving && p.onGround ? Math.sin(p.runPhase * 2) * 4 : 0;
+    const airTuck = !p.onGround ? 3 : 0;
     ctx.fillStyle = '#334155';
-    ctx.fillRect(-8 + step, -7, 6, 7);
-    ctx.fillRect(2 - step, -7, 6, 7);
+    ctx.fillRect(-8 + step, -7 - airTuck, 6, 7);
+    ctx.fillRect(2 - step, -7 - airTuck * 0.5, 6, 7);
+
+    // Glowing Crystal Lantern
+    const lanternY = -18 + idleBob + Math.sin(time * 5) * 1.5;
+    ctx.fillStyle = '#64748b';
+    ctx.fillRect(8, -21 + idleBob, 6, 3);
+    ctx.fillStyle = theme.crystalCore;
+    ctx.beginPath();
+    ctx.arc(13, lanternY, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = theme.crystalGlow;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
 
     // Hood / Head
     ctx.fillStyle = '#38bdf8';
     ctx.beginPath();
-    ctx.arc(0, -32, 10, 0, Math.PI * 2);
+    ctx.arc(0, -32 + idleBob, 10, 0, Math.PI * 2);
     ctx.fill();
 
     // Face visor
     ctx.fillStyle = '#0f172a';
     ctx.beginPath();
-    ctx.roundRect(-3, -36, 11, 7, 3);
+    ctx.roundRect(-3, -36 + idleBob, 11, 7, 3);
     ctx.fill();
 
     // Glowing eye
     ctx.fillStyle = '#a5f3fc';
     ctx.beginPath();
-    ctx.arc(4, -32.5, 2, 0, Math.PI * 2);
+    ctx.arc(4, -32.5 + idleBob, 2, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
