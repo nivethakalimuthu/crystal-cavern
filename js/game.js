@@ -51,7 +51,9 @@ CrystalCavern.Game = class Game {
       dashFill: document.getElementById('hud-dash-fill'),
       dashCount: document.getElementById('hud-dash-count'),
       levelText: document.getElementById('hud-level-text'),
+      timerText: document.getElementById('hud-timer-text'),
       scoreText: document.getElementById('hud-score-text'),
+      btnRestartHud: document.getElementById('btn-restart-hud'),
       btnMute: document.getElementById('btn-mute'),
       btnPause: document.getElementById('btn-pause'),
       overlays: {
@@ -143,6 +145,9 @@ CrystalCavern.Game = class Game {
       this.loadLevel(0, true);
     });
     document.getElementById('btn-menu-victory').addEventListener('click', () => this.returnToMenu());
+    if (this.ui.btnRestartHud) {
+      this.ui.btnRestartHud.addEventListener('click', () => this.loadLevel(this.levelIndex, true));
+    }
     this.ui.btnPause.addEventListener('click', () => this.togglePause());
     this.ui.btnMute.addEventListener('click', () => {
       this.audio.unlock();
@@ -227,6 +232,7 @@ CrystalCavern.Game = class Game {
     this.player.health = this.player.maxHealth;
     this.levelDashCooldown = def.dashCooldown || CrystalCavern.CONFIG.PLAYER.DASH_COOLDOWN;
     this.dashesLeft = typeof def.maxDashes === 'number' ? def.maxDashes : Infinity;
+    this.levelTimer = 0;
     this.cameraX = 0;
     this.shakeTime = 0;
 
@@ -289,6 +295,13 @@ CrystalCavern.Game = class Game {
     }
 
     if (this.shakeTime > 0) this.shakeTime -= dt;
+    this.levelTimer = (this.levelTimer || 0) + dt;
+    if (this.ui.timerText) {
+      const secs = Math.floor(this.levelTimer);
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      this.ui.timerText.textContent = `${m}:${s}`;
+    }
 
     // 1. Update moving & unstable crumbling platforms
     for (const p of this.platforms) {
