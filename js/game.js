@@ -196,8 +196,20 @@ CrystalCavern.Game = class Game {
       dx: 0,
       dy: 0,
       moving: p.moving ? { ...p.moving } : null,
+      unstable: !!p.unstable,
+      crumbleState: 'solid', // solid | shaking | fallen
+      crumbleTimer: 0,
+      shakeX: 0,
     }));
     this.spikes = def.spikes.map((s) => ({ ...s }));
+    this.stalactites = (def.stalactites || []).map((st) => ({
+      ...st,
+      baseY: st.y,
+      vy: 0,
+      state: 'hanging', // hanging | shaking | falling | shattered
+      timer: 0,
+      shakeX: 0,
+    }));
     this.crystals = def.crystals.map((c) => new CrystalCavern.Crystal(c.x, c.y, c.type));
     this.enemies = def.enemies.map((e) => new CrystalCavern.Enemy(e));
     this.portal = { ...def.portal };
@@ -265,7 +277,7 @@ CrystalCavern.Game = class Game {
 
     if (this.shakeTime > 0) this.shakeTime -= dt;
 
-    // 1. Update moving platforms
+    // 1. Update moving & unstable crumbling platforms
     for (const p of this.platforms) {
       if (p.moving) {
         const prevX = p.x;
@@ -278,6 +290,39 @@ CrystalCavern.Game = class Game {
       } else {
         p.dx = 0;
         p.dy = 0;
+      }
+
+      if (p.unstable) {
+        if (p.crumbleState === 'shaking') {
+          p.crumbleTimer -= dt;
+          p.shakeX = Math.sin(this.elapsedTime * 55) * 3;
+          if (Math.random() < 0.35) {
+            this.particles.push(
+              new CrystalCavern.Particle(
+                p.x + Math.random() * p.w,
+                p.y + p.h,
+                (Math.random() - 0.5) * 30,
+                40 + Math.random() * 50,
+                2.5,
+                '#fb923c',
+                0.45,
+                280
+              )
+            );
+          }
+          if (p.crumbleTimer <= 0) {
+            p.crumbleState = 'fallen';
+            p.crumbleTimer = 3.2;
+            p.shakeX = 0;
+            this._spawnBurst(p.x + p.w * 0.5, p.y + p.h * 0.5, '#f97316', 10, 320);
+          }
+        } else if (p.crumbleState === 'fallen') {
+          p.crumbleTimer -= dt;
+          if (p.crumbleTimer <= 0) {
+            p.crumbleState = 'solid';
+            p.shakeX = 0;
+          }
+        }
       }
     }
 
@@ -327,6 +372,76 @@ CrystalCavern.Game = class Game {
       }
     }
 
+    // 5b. Falling stalactites / collapsing crystal formations
+    for (const st of this.stalactites) {
+      if (st.state === 'hanging') {
+        const distX = Math.abs(this.player.cx - (st.x + st.w * 0.5));
+        if (distX < 92 && this.player.y > st.y + st.h) {
+          st.state = 'shaking';
+          st.timer = 0.48;
+        }
+      } else if (st.state === 'shaking') {
+        st.timer -= dt;
+        st.shakeX = Math.sin(this.elapsedTime * 60) * 3;
+        if (Math.random() < 0.35) {
+          this.particles.push(
+            new CrystalCavern.Particle(
+              st.x + Math.random() * st.w,
+              st.y + st.h,
+              (Math.random() - 0.5) * 20,
+              40 + Math.random() * 40,
+              2.2,
+              '#fb923c',
+              0.4,
+              260
+            )
+          );
+        }
+        if (st.timer <= 0) {
+          st.state = 'falling';
+          st.shakeX = 0;
+          st.vy = 80;
+        }
+      } else if (st.state === 'falling') {
+        st.vy += CrystalCavern.CONFIG.GRAVITY * 0.72 * dt;
+        st.y += st.vy * dt;
+
+        // Player hit check
+        if (this._aabb(this.player, { x: st.x + 3, y: st.y + 4, w: st.w - 6, h: st.h - 4 })) {
+          this._hurtPlayer(st.x + st.w * 0.5);
+          st.state = 'shattered';
+          st.timer = 4.0;
+          this._spawnBurst(st.x + st.w * 0.5, st.y + st.h, '#fb7185', 14, 280);
+          continue;
+        }
+
+        // Shatter on ground or off-screen
+        let hitFloor = st.y + st.h > this.level.worldHeight + 40;
+        if (!hitFloor) {
+          for (const plat of this.platforms) {
+            if (plat.crumbleState === 'fallen') continue;
+            if (this._aabb(st, plat)) {
+              hitFloor = true;
+              break;
+            }
+          }
+        }
+        if (hitFloor) {
+          st.state = 'shattered';
+          st.timer = 4.0;
+          this._spawnBurst(st.x + st.w * 0.5, st.y + st.h, '#fb923c', 12, 260);
+          this._triggerShake(0.08, 3);
+        }
+      } else if (st.state === 'shattered') {
+        st.timer -= dt;
+        if (st.timer <= 0) {
+          st.state = 'hanging';
+          st.y = st.baseY;
+          st.vy = 0;
+          st.shakeX = 0;
+        }
+      }
+    }
     // 6. Pitfall check
     if (this.player.y > this.level.worldHeight + 60) {
       this._hurtPlayer(this.player.cx, true);
@@ -424,6 +539,7 @@ CrystalCavern.Game = class Game {
     p.x += p.vx * dt;
     p.x = Math.max(0, Math.min(this.level.worldWidth - p.w, p.x));
     for (const plat of this.platforms) {
+      if (plat.crumbleState === 'fallen') continue;
       if (this._aabb(p, plat)) {
         if (p.vx > 0) p.x = plat.x - p.w;
         else if (p.vx < 0) p.x = plat.x + plat.w;
@@ -436,6 +552,7 @@ CrystalCavern.Game = class Game {
     p.onGround = false;
     p.y += p.vy * dt;
     for (const plat of this.platforms) {
+      if (plat.crumbleState === 'fallen') continue;
       if (this._aabb(p, plat)) {
         if (p.vy >= 0) {
           p.y = plat.y - p.h;
@@ -445,6 +562,11 @@ CrystalCavern.Game = class Game {
           // Ride moving platforms
           p.x += plat.dx;
           p.y += plat.dy;
+          // Trigger unstable crumbling formation warning
+          if (plat.unstable && plat.crumbleState === 'solid') {
+            plat.crumbleState = 'shaking';
+            plat.crumbleTimer = 0.78;
+          }
           if (!wasOnGround) {
             p.scaleX = 1.22;
             p.scaleY = 0.82;

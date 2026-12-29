@@ -55,6 +55,11 @@ CrystalCavern.Renderer = class Renderer {
       this._drawSpikes(ctx, s);
     }
 
+    // Draw falling stalactites
+    for (const st of game.stalactites || []) {
+      this._drawStalactite(ctx, st, theme);
+    }
+
     // Draw portal
     this._drawPortal(ctx, game.portal, game.portalUnlocked, theme, time);
 
@@ -185,6 +190,23 @@ CrystalCavern.Renderer = class Renderer {
   }
 
   _drawPlatform(ctx, p, theme) {
+    if (p.crumbleState === 'fallen') {
+      // Ghost outline showing where the formation will regenerate
+      ctx.save();
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+
+    const ox = p.shakeX || 0;
+    ctx.save();
+    ctx.translate(ox, 0);
+
     // Contact shadow underneath ledge
     ctx.fillStyle = 'rgba(2, 5, 14, 0.38)';
     ctx.beginPath();
@@ -192,10 +214,24 @@ CrystalCavern.Renderer = class Renderer {
     ctx.fill();
 
     // Base rocky body
-    ctx.fillStyle = theme.platformFill;
+    ctx.fillStyle = p.crumbleState === 'shaking' ? '#431407' : theme.platformFill;
     ctx.beginPath();
     ctx.roundRect(p.x, p.y, p.w, p.h, 6);
     ctx.fill();
+
+    // Glowing fracture lines on unstable formations
+    if (p.unstable) {
+      ctx.strokeStyle = p.crumbleState === 'shaking' ? '#fb923c' : 'rgba(251, 146, 60, 0.65)';
+      ctx.lineWidth = p.crumbleState === 'shaking' ? 2 : 1.4;
+      ctx.beginPath();
+      ctx.moveTo(p.x + p.w * 0.25, p.y + 2);
+      ctx.lineTo(p.x + p.w * 0.32, p.y + p.h * 0.6);
+      ctx.lineTo(p.x + p.w * 0.28, p.y + p.h - 2);
+      ctx.moveTo(p.x + p.w * 0.68, p.y + 2);
+      ctx.lineTo(p.x + p.w * 0.62, p.y + p.h * 0.55);
+      ctx.lineTo(p.x + p.w * 0.72, p.y + p.h - 2);
+      ctx.stroke();
+    }
 
     // Subtle stone strata / cracks
     ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
@@ -258,6 +294,35 @@ CrystalCavern.Renderer = class Renderer {
       ctx.arc(p.x + p.w * 0.5, p.y + p.h * 0.55, 3, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    ctx.restore();
+  }
+
+  _drawStalactite(ctx, st, theme) {
+    if (st.state === 'shattered') return;
+    ctx.save();
+    ctx.translate(st.shakeX || 0, 0);
+
+    const cx = st.x + st.w * 0.5;
+    const isWarn = st.state === 'shaking' || st.state === 'falling';
+    ctx.fillStyle = isWarn ? '#fb923c' : '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(st.x, st.y);
+    ctx.lineTo(st.x + st.w, st.y);
+    ctx.lineTo(cx, st.y + st.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing fracture tip
+    ctx.fillStyle = isWarn ? '#fef08a' : theme.crystalGlow;
+    ctx.beginPath();
+    ctx.moveTo(cx - 4, st.y + st.h * 0.6);
+    ctx.lineTo(cx + 4, st.y + st.h * 0.6);
+    ctx.lineTo(cx, st.y + st.h);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
   }
 
   _drawSpikes(ctx, s) {

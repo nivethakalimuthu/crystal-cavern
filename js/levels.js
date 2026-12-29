@@ -35,11 +35,11 @@ CrystalCavern.LEVELS = [
       { x: 440, y: 468, w: 520, h: 90 },
       // Left starter ledges (stable)
       { x: 130, y: 390, w: 120, h: 22 },
-      { x: 265, y: 320, w: 130, h: 22 },
+      { x: 265, y: 320, w: 130, h: 22, unstable: true },
       // Center unstable moving formation (vertical elevator)
       { x: 425, y: 300, w: 110, h: 22, moving: { axis: 'y', range: 52, speed: 1.25, phase: 0 } },
-      // Right elevated stable ledges leading to the portal
-      { x: 575, y: 350, w: 125, h: 22 },
+      // Right elevated ledges leading to the portal
+      { x: 575, y: 350, w: 125, h: 22, unstable: true },
       { x: 675, y: 265, w: 115, h: 22 },
       // Portal altar
       { x: 810, y: 215, w: 150, h: 26 },
@@ -47,6 +47,10 @@ CrystalCavern.LEVELS = [
     spikes: [
       { x: 360, y: 500, w: 80, h: 20, hiddenInPit: true },
       { x: 585, y: 450, w: 56, h: 18 },
+    ],
+    stalactites: [
+      { x: 525, y: 0, w: 22, h: 42 },
+      { x: 790, y: 0, w: 22, h: 42 },
     ],
     crystals: [
       { x: 190, y: 352, type: 'cyan' },
@@ -89,8 +93,8 @@ CrystalCavern.LEVELS = [
       // Starting ledge
       { x: 0, y: 460, w: 280, h: 100 },
       // Stepping stones
-      { x: 330, y: 410, w: 110, h: 22 },
-      { x: 490, y: 345, w: 115, h: 22 },
+      { x: 330, y: 410, w: 110, h: 22, unstable: true },
+      { x: 490, y: 345, w: 115, h: 22, unstable: true },
       // Horizontal moving bridge
       { x: 650, y: 320, w: 100, h: 22, moving: { axis: 'x', range: 90, speed: 1.7, phase: 0 } },
       // Mid sanctuary
@@ -110,6 +114,11 @@ CrystalCavern.LEVELS = [
       { x: 935, y: 362, w: 60, h: 18 },
       { x: 1365, y: 402, w: 72, h: 18 },
       { x: 1785, y: 262, w: 54, h: 18 },
+    ],
+    stalactites: [
+      { x: 430, y: 0, w: 24, h: 46 },
+      { x: 1030, y: 0, w: 24, h: 46 },
+      { x: 1470, y: 0, w: 24, h: 46 },
     ],
     crystals: [
       { x: 385, y: 370, type: 'cyan' },
