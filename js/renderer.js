@@ -288,11 +288,13 @@ CrystalCavern.Renderer = class Renderer {
     const cx = c.x;
     const cy = c.drawY;
     const pulse = 1 + Math.sin(time * 4 + c.bobPhase) * 0.12;
+    const glowColor = c.color || theme.crystalGlow;
+    const coreColor = c.core || theme.crystalCore;
 
     // Outer glow
     const grad = ctx.createRadialGradient(cx, cy, 2, cx, cy, 26 * pulse);
-    grad.addColorStop(0, theme.crystalGlow + '88');
-    grad.addColorStop(1, theme.crystalGlow + '00');
+    grad.addColorStop(0, glowColor + '88');
+    grad.addColorStop(1, glowColor + '00');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.arc(cx, cy, 26 * pulse, 0, Math.PI * 2);
@@ -301,7 +303,7 @@ CrystalCavern.Renderer = class Renderer {
     // Diamond shard
     ctx.save();
     ctx.translate(cx, cy);
-    ctx.fillStyle = theme.crystalGlow;
+    ctx.fillStyle = glowColor;
     ctx.beginPath();
     ctx.moveTo(0, -14);
     ctx.lineTo(10, -2);
@@ -312,7 +314,7 @@ CrystalCavern.Renderer = class Renderer {
     ctx.fill();
 
     // Inner bright facet
-    ctx.fillStyle = theme.crystalCore;
+    ctx.fillStyle = coreColor;
     ctx.beginPath();
     ctx.moveTo(0, -11);
     ctx.lineTo(4, -2);

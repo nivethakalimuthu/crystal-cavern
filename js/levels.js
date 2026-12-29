@@ -49,12 +49,12 @@ CrystalCavern.LEVELS = [
       { x: 585, y: 450, w: 56, h: 18 },
     ],
     crystals: [
-      { x: 190, y: 352 },
-      { x: 330, y: 282 },
-      { x: 480, y: 215 },
-      { x: 635, y: 312 },
-      { x: 732, y: 225 },
-      { x: 760, y: 425 },
+      { x: 190, y: 352, type: 'cyan' },
+      { x: 330, y: 282, type: 'blue' },
+      { x: 480, y: 215, type: 'purple' },
+      { x: 635, y: 312, type: 'cyan' },
+      { x: 732, y: 225, type: 'blue' },
+      { x: 760, y: 425, type: 'purple' },
     ],
     enemies: [
       { type: 'slime', x: 210, y: 440, minX: 140, maxX: 330, speed: 55 },

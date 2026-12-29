@@ -198,7 +198,7 @@ CrystalCavern.Game = class Game {
       moving: p.moving ? { ...p.moving } : null,
     }));
     this.spikes = def.spikes.map((s) => ({ ...s }));
-    this.crystals = def.crystals.map((c) => new CrystalCavern.Crystal(c.x, c.y));
+    this.crystals = def.crystals.map((c) => new CrystalCavern.Crystal(c.x, c.y, c.type));
     this.enemies = def.enemies.map((e) => new CrystalCavern.Enemy(e));
     this.portal = { ...def.portal };
     this.player.reset(def.spawn.x, def.spawn.y);
@@ -290,10 +290,10 @@ CrystalCavern.Game = class Game {
       c.update(dt);
       if (this._aabb(this.player, { x: c.x - 11, y: c.drawY - 14, w: 22, h: 28 })) {
         c.collected = true;
-        this.score += 100;
+        this.score += c.value;
         this.audio.playCrystal();
-        this._spawnBurst(c.x, c.drawY, this.level.theme.crystalGlow, 12);
-        this.floatingTexts.push(new CrystalCavern.FloatingText(c.x, c.drawY - 10, '+100', this.level.theme.crystalCore));
+        this._spawnBurst(c.x, c.drawY, c.color, 12);
+        this.floatingTexts.push(new CrystalCavern.FloatingText(c.x, c.drawY - 10, `+${c.value}`, c.core));
         this._checkPortalUnlock();
         this._updateHUD();
       }

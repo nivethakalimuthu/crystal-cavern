@@ -93,11 +93,15 @@ window.CrystalCavern = window.CrystalCavern || {};
   }
 
   class Crystal {
-    constructor(x, y) {
+    constructor(x, y, type = 'cyan') {
       this.x = x;
       this.y = y;
       this.w = 22;
       this.h = 28;
+      this.type = type;
+      this.value = type === 'purple' ? 200 : type === 'blue' ? 150 : 100;
+      this.color = type === 'purple' ? '#c084fc' : type === 'blue' ? '#38bdf8' : '#2dd4bf';
+      this.core = type === 'purple' ? '#f3e8ff' : type === 'blue' ? '#e0f2fe' : '#a7f3d0';
       this.collected = false;
       this.bobPhase = Math.random() * Math.PI * 2;
     }
