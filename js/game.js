@@ -64,7 +64,7 @@ CrystalCavern.Game = class Game {
 
   _bindUI() {
     const showMenuPanel = (panelId) => {
-      ['menu-main', 'menu-levels', 'menu-instructions', 'menu-settings'].forEach((id) => {
+      ['menu-main', 'menu-levels', 'menu-instructions', 'menu-settings', 'menu-story'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', id !== panelId);
       });
@@ -72,6 +72,12 @@ CrystalCavern.Game = class Game {
     this._showMenuPanel = showMenuPanel;
 
     document.getElementById('btn-start').addEventListener('click', () => {
+      this.audio.unlock();
+      showMenuPanel('menu-story');
+    });
+    document.getElementById('btn-open-story').addEventListener('click', () => showMenuPanel('menu-story'));
+    document.getElementById('btn-back-from-story').addEventListener('click', () => showMenuPanel('menu-main'));
+    document.getElementById('btn-story-play').addEventListener('click', () => {
       this.audio.unlock();
       this.totalScore = 0;
       this.loadLevel(0, true);

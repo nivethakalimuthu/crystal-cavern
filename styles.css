@@ -571,6 +571,71 @@ html, body {
   animation: none !important;
 }
 
+/* Story Intro */
+.story-link {
+  margin-top: 14px;
+  background: none;
+  border: none;
+  color: #a5f3fc;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.story-link:hover {
+  opacity: 1;
+  transform: translateY(-1px);
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+}
+
+.story-panel {
+  max-width: 540px;
+}
+
+.story-heading {
+  font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+  background: linear-gradient(120deg, #bae6fd, #c084fc, #67e8f9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.story-text {
+  text-align: left;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: #cbd5e1;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-text p {
+  margin: 0;
+}
+
+.story-text strong {
+  color: #e0f2fe;
+}
+
+.story-text em {
+  color: #e9d5ff;
+  font-style: normal;
+}
+
+.story-callout {
+  padding: 10px 14px;
+  border-left: 3px solid #22d3ee;
+  border-radius: 0 10px 10px 0;
+  background: rgba(34, 211, 238, 0.1);
+  color: #e0f2fe !important;
+  font-weight: 600;
+}
+
 @media (max-width: 520px) {
   .menu-buttons,
   .level-cards,
