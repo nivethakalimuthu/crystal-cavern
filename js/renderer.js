@@ -452,9 +452,17 @@ CrystalCavern.Renderer = class Renderer {
     ctx.globalAlpha = pulse;
     ctx.fillStyle = sw.active ? '#cffafe' : '#f3e8ff';
     ctx.beginPath();
-    ctx.arc(sw.x + sw.w * 0.5, sw.y - 8, 4, 0, Math.PI * 2);
+    ctx.arc(sw.x + sw.w * 0.5, sw.y - 10, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
+
+    // Sequence number inside the rune orb
+    if (sw.order) {
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 10px "Segoe UI", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(sw.active ? '✓' : String(sw.order), sw.x + sw.w * 0.5, sw.y - 6.5);
+    }
 
     // Energy barrier gate (visible while closed)
     if (sw.gateX !== undefined && !sw.active) {

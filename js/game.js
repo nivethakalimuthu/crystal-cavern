@@ -458,9 +458,24 @@ CrystalCavern.Game = class Game {
         }
       }
     }
-    // 5c. Environmental rune switches
+    // 5c. Environmental rune switches (with sequence puzzle check)
     for (const sw of this.switches || []) {
+      if (sw.warnCooldown > 0) sw.warnCooldown -= dt;
       if (!sw.active && this._aabb(this.player, { x: sw.x, y: sw.y - 6, w: sw.w, h: sw.h + 8 })) {
+        if (sw.requiresId) {
+          const req = this.switches.find((other) => other.id === sw.requiresId);
+          if (req && !req.active) {
+            if (!sw.warnCooldown || sw.warnCooldown <= 0) {
+              sw.warnCooldown = 1.2;
+              this.audio.playHurt();
+              this._spawnBurst(sw.x + sw.w * 0.5, sw.y, '#fb7185', 8);
+              this.floatingTexts.push(
+                new CrystalCavern.FloatingText(sw.x + sw.w * 0.5, sw.y - 18, 'HIT #1 FIRST!', '#fda4af')
+              );
+            }
+            continue;
+          }
+        }
         sw.active = true;
         this.audio.playPortalUnlock();
         this._spawnBurst(sw.x + sw.w * 0.5, sw.y, '#22d3ee', 16);

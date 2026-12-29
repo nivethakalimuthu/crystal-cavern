@@ -140,8 +140,8 @@ CrystalCavern.LEVELS = [
       { type: 'bat', x: 1660, y: 210, rangeX: 105, rangeY: 40, speed: 2.2 },
     ],
     switches: [
-      { id: 'spire_gate', x: 970, y: 247, w: 30, h: 18, gateX: 1716, gateY: 160, gateW: 20, gateH: 140 },
-      { id: 'spike_disarm', x: 1320, y: 202, w: 30, h: 18, action: 'disableSpikes', spikeIndex: 1 },
+      { id: 'spire_gate', order: 1, x: 970, y: 247, w: 30, h: 18, gateX: 1716, gateY: 160, gateW: 20, gateH: 140 },
+      { id: 'spike_disarm', order: 2, requiresId: 'spire_gate', x: 1320, y: 202, w: 30, h: 18, action: 'disableSpikes', spikeIndex: 1 },
     ],
     portal: { x: 1890, y: 206, w: 48, h: 72 },
   },
