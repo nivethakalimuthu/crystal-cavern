@@ -25,13 +25,17 @@ CrystalCavern.Renderer = class Renderer {
     // Background gradient
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, theme.bgTop);
-    bg.addColorStop(1, theme.bgBottom);
+    bg.addColorStop(0.6, theme.bgBottom);
+    bg.addColorStop(1, '#04060f');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // Parallax cavern arches & stalactites
-    this._drawParallaxLayer(ctx, game.cameraX * 0.22, theme.archFar, W, H, 120, 0.7);
-    this._drawParallaxLayer(ctx, game.cameraX * 0.45, theme.archNear, W, H, 86, 1.0);
+    // Subtle magical light shafts from cavern fissures
+    this._drawLightShafts(ctx, game.cameraX * 0.18, theme.crystalGlow, W, H, time);
+
+    // Parallax cavern arches, pillars & stalactites
+    this._drawParallaxLayer(ctx, game.cameraX * 0.22, theme.archFar, W, H, 120, 0.72, theme.crystalGlow, time);
+    this._drawParallaxLayer(ctx, game.cameraX * 0.45, theme.archNear, W, H, 88, 1.0, theme.crystalGlow, time);
 
     // Ambient floating dust motes
     this._drawMotes(ctx, time, game.cameraX * 0.35, theme.moteColor, W, H);
@@ -91,28 +95,81 @@ CrystalCavern.Renderer = class Renderer {
     ctx.globalAlpha = 1;
 
     ctx.restore();
+
+    // Soft cavern shadow vignette for atmospheric depth
+    const vig = ctx.createRadialGradient(W * 0.5, H * 0.48, H * 0.36, W * 0.5, H * 0.5, W * 0.72);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(2, 4, 12, 0.48)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
   }
 
-  _drawParallaxLayer(ctx, offset, color, W, H, pillarStep, scale) {
+  _drawLightShafts(ctx, offset, glowColor, W, H, time) {
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const baseX = ((i * 310 - offset) % (W + 320) + (W + 320)) % (W + 320) - 120;
+      const sway = Math.sin(time * 0.5 + i * 1.7) * 14;
+      const grad = ctx.createLinearGradient(baseX, 0, baseX + 110, H * 0.9);
+      grad.addColorStop(0, glowColor + '1c');
+      grad.addColorStop(0.55, glowColor + '0b');
+      grad.addColorStop(1, glowColor + '00');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(baseX + sway, 0);
+      ctx.lineTo(baseX + 75 + sway, 0);
+      ctx.lineTo(baseX + 210 + sway, H);
+      ctx.lineTo(baseX + 45 + sway, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawParallaxLayer(ctx, offset, color, W, H, pillarStep, scale, glowColor, time) {
     ctx.fillStyle = color;
     const startX = -((offset % (pillarStep * 2)) + pillarStep);
     for (let x = startX; x < W + pillarStep * 2; x += pillarStep * 2) {
-      // Pillar
-      const pw = 38 * scale;
+      // Rocky pillar
+      const pw = 40 * scale;
       ctx.fillRect(x, 0, pw, H);
-      // Stalactite
+
+      // Hanging stalactite
+      const stalH = 62 * scale + Math.sin(x * 0.05) * 18;
       ctx.beginPath();
-      ctx.moveTo(x + pw + 18, 0);
-      ctx.lineTo(x + pw + 56, 0);
-      ctx.lineTo(x + pw + 37, 68 * scale + Math.sin(x * 0.05) * 18);
+      ctx.moveTo(x + pw + 16, 0);
+      ctx.lineTo(x + pw + 58, 0);
+      ctx.lineTo(x + pw + 37, stalH);
       ctx.closePath();
       ctx.fill();
-      // Distant arch
+
+      // Distant cavern arch
       ctx.beginPath();
       ctx.moveTo(x + pw, 0);
-      ctx.quadraticCurveTo(x + pillarStep, 120 * scale, x + pillarStep * 2, 0);
+      ctx.quadraticCurveTo(x + pillarStep, 118 * scale, x + pillarStep * 2, 0);
       ctx.closePath();
       ctx.fill();
+
+      // Glowing distant crystal formation at pillar base
+      if (scale > 0.85) {
+        const pulse = 0.28 + Math.sin(time * 2 + x * 0.02) * 0.1;
+        ctx.save();
+        ctx.globalAlpha = pulse;
+        ctx.fillStyle = glowColor;
+        ctx.beginPath();
+        ctx.moveTo(x + pw - 6, H);
+        ctx.lineTo(x + pw + 12, H - 54);
+        ctx.lineTo(x + pw + 26, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(x + pw + 10, H);
+        ctx.lineTo(x + pw + 24, H - 34);
+        ctx.lineTo(x + pw + 36, H);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = color;
+      }
     }
   }
 
@@ -128,15 +185,59 @@ CrystalCavern.Renderer = class Renderer {
   }
 
   _drawPlatform(ctx, p, theme) {
-    // Base body
+    // Contact shadow underneath ledge
+    ctx.fillStyle = 'rgba(2, 5, 14, 0.38)';
+    ctx.beginPath();
+    ctx.roundRect(p.x + 3, p.y + 6, p.w - 2, p.h, 6);
+    ctx.fill();
+
+    // Base rocky body
     ctx.fillStyle = theme.platformFill;
     ctx.beginPath();
     ctx.roundRect(p.x, p.y, p.w, p.h, 6);
     ctx.fill();
 
-    // Subtle stone striations
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
-    ctx.fillRect(p.x + 4, p.y + 8, p.w - 8, p.h - 12);
+    // Subtle stone strata / cracks
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+    ctx.fillRect(p.x + 4, p.y + 9, p.w - 8, p.h - 12);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+    for (let sx = p.x + 18; sx < p.x + p.w - 18; sx += 44) {
+      ctx.fillRect(sx, p.y + 11, 22, 3);
+    }
+
+    // Small underside rocky stalactite teeth for floating ledges
+    if (p.h <= 32) {
+      ctx.fillStyle = theme.platformFill;
+      for (let tx = p.x + 16; tx < p.x + p.w - 18; tx += 38) {
+        ctx.beginPath();
+        ctx.moveTo(tx, p.y + p.h - 1);
+        ctx.lineTo(tx + 12, p.y + p.h - 1);
+        ctx.lineTo(tx + 6, p.y + p.h + 8);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+
+    // Decorative glowing micro-crystal cluster on wide static platforms
+    if (!p.moving && p.w >= 140) {
+      const cx = p.x + 20;
+      ctx.fillStyle = theme.crystalGlow;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, p.y);
+      ctx.lineTo(cx, p.y - 11);
+      ctx.lineTo(cx + 5, p.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = theme.crystalCore;
+      ctx.beginPath();
+      ctx.moveTo(cx + 3, p.y);
+      ctx.lineTo(cx + 7, p.y - 7);
+      ctx.lineTo(cx + 10, p.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
 
     // Top mossy / crystal rim
     ctx.fillStyle = theme.platformEdge;
@@ -146,7 +247,7 @@ CrystalCavern.Renderer = class Renderer {
 
     // Highlight edge
     ctx.fillStyle = theme.platformHighlight;
-    ctx.globalAlpha = p.moving ? 0.85 : 0.45;
+    ctx.globalAlpha = p.moving ? 0.9 : 0.48;
     ctx.fillRect(p.x + 6, p.y + 1, p.w - 12, 2);
     ctx.globalAlpha = 1;
 
