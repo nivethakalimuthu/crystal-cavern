@@ -9,6 +9,9 @@ CrystalCavern.LEVELS = [
   {
     id: 1,
     name: 'Emerald Grotto',
+    difficulty: 'Guided Starter',
+    maxHealth: 3,
+    dashCooldown: 0.85,
     theme: {
       bgTop: '#071422',
       bgBottom: '#0b222a',
@@ -23,53 +26,48 @@ CrystalCavern.LEVELS = [
       portalColor: '#2dd4bf',
       portalSecondary: '#38bdf8',
     },
-    worldWidth: 1680,
+    worldWidth: 960,
     worldHeight: 540,
-    spawn: { x: 64, y: 390 },
+    spawn: { x: 48, y: 400 },
     platforms: [
-      // Ground sections
-      { x: 0, y: 460, w: 460, h: 100 },
-      { x: 540, y: 460, w: 360, h: 100 },
-      { x: 990, y: 460, w: 690, h: 100 },
-      // Elevated ledges
-      { x: 180, y: 370, w: 120, h: 24 },
-      { x: 350, y: 295, w: 130, h: 24 },
-      { x: 580, y: 340, w: 140, h: 24 },
-      { x: 770, y: 265, w: 130, h: 24 },
-      // Moving platform across chasm
-      { x: 930, y: 330, w: 105, h: 22, moving: { axis: 'y', range: 70, speed: 1.4, phase: 0 } },
-      // Upper cavern path
-      { x: 1110, y: 350, w: 150, h: 24 },
-      { x: 1280, y: 270, w: 140, h: 24 },
-      { x: 1460, y: 345, w: 170, h: 24 },
+      // Main cavern floor (split by a small, easy-to-jump pit)
+      { x: 0, y: 468, w: 360, h: 90 },
+      { x: 440, y: 468, w: 520, h: 90 },
+      // Left starter ledges (stable)
+      { x: 130, y: 390, w: 120, h: 22 },
+      { x: 265, y: 320, w: 130, h: 22 },
+      // Center unstable moving formation (vertical elevator)
+      { x: 425, y: 300, w: 110, h: 22, moving: { axis: 'y', range: 52, speed: 1.25, phase: 0 } },
+      // Right elevated stable ledges leading to the portal
+      { x: 575, y: 350, w: 125, h: 22 },
+      { x: 675, y: 265, w: 115, h: 22 },
+      // Portal altar
+      { x: 810, y: 215, w: 150, h: 26 },
     ],
     spikes: [
-      { x: 460, y: 500, w: 80, h: 20, hiddenInPit: true },
-      { x: 675, y: 442, w: 60, h: 18 },
-      { x: 1140, y: 442, w: 84, h: 18 },
-      { x: 1350, y: 442, w: 60, h: 18 },
+      { x: 360, y: 500, w: 80, h: 20, hiddenInPit: true },
+      { x: 585, y: 450, w: 56, h: 18 },
     ],
     crystals: [
-      { x: 240, y: 330 },
-      { x: 415, y: 255 },
-      { x: 650, y: 300 },
-      { x: 835, y: 225 },
-      { x: 982, y: 240 },
-      { x: 1185, y: 310 },
-      { x: 1350, y: 230 },
-      { x: 1525, y: 410 },
+      { x: 190, y: 352 },
+      { x: 330, y: 282 },
+      { x: 480, y: 215 },
+      { x: 635, y: 312 },
+      { x: 732, y: 225 },
+      { x: 760, y: 425 },
     ],
     enemies: [
-      { type: 'slime', x: 300, y: 432, minX: 190, maxX: 420, speed: 65 },
-      { type: 'slime', x: 790, y: 432, minX: 745, maxX: 865, speed: 75 },
-      { type: 'slime', x: 1250, y: 432, minX: 1230, maxX: 1330, speed: 80 },
-      { type: 'bat', x: 1090, y: 210, rangeX: 110, rangeY: 32, speed: 1.8 },
+      { type: 'slime', x: 210, y: 440, minX: 140, maxX: 330, speed: 55 },
+      { type: 'slime', x: 700, y: 440, minX: 660, maxX: 840, speed: 65 },
     ],
-    portal: { x: 1565, y: 270, w: 48, h: 72 },
+    portal: { x: 865, y: 142, w: 48, h: 72 },
   },
   {
     id: 2,
     name: 'Amethyst Spire',
+    difficulty: 'Hard • Strict Limits',
+    maxHealth: 2,
+    dashCooldown: 1.45,
     theme: {
       bgTop: '#130924',
       bgBottom: '#230d2f',

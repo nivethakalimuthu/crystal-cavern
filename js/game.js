@@ -202,6 +202,9 @@ CrystalCavern.Game = class Game {
     this.enemies = def.enemies.map((e) => new CrystalCavern.Enemy(e));
     this.portal = { ...def.portal };
     this.player.reset(def.spawn.x, def.spawn.y);
+    this.player.maxHealth = def.maxHealth || CrystalCavern.CONFIG.PLAYER.MAX_HEALTH;
+    this.player.health = this.player.maxHealth;
+    this.levelDashCooldown = def.dashCooldown || CrystalCavern.CONFIG.PLAYER.DASH_COOLDOWN;
     this.cameraX = 0;
     this.shakeTime = 0;
 
@@ -377,7 +380,7 @@ CrystalCavern.Game = class Game {
     // Dash trigger
     if (flags.dash && p.dashCooldown <= 0 && p.dashTimer <= 0) {
       p.dashTimer = cfg.DASH_DURATION;
-      p.dashCooldown = cfg.DASH_COOLDOWN;
+      p.dashCooldown = this.levelDashCooldown || cfg.DASH_COOLDOWN;
       p.vx = p.facing * cfg.DASH_SPEED;
       p.vy = 0;
       p.scaleX = 1.28;
