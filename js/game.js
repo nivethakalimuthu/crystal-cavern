@@ -49,6 +49,7 @@ CrystalCavern.Game = class Game {
       health: document.getElementById('hud-health'),
       crystalsText: document.getElementById('hud-crystals-text'),
       dashFill: document.getElementById('hud-dash-fill'),
+      dashCount: document.getElementById('hud-dash-count'),
       levelText: document.getElementById('hud-level-text'),
       scoreText: document.getElementById('hud-score-text'),
       btnMute: document.getElementById('btn-mute'),
@@ -225,6 +226,7 @@ CrystalCavern.Game = class Game {
     this.player.maxHealth = def.maxHealth || CrystalCavern.CONFIG.PLAYER.MAX_HEALTH;
     this.player.health = this.player.maxHealth;
     this.levelDashCooldown = def.dashCooldown || CrystalCavern.CONFIG.PLAYER.DASH_COOLDOWN;
+    this.dashesLeft = typeof def.maxDashes === 'number' ? def.maxDashes : Infinity;
     this.cameraX = 0;
     this.shakeTime = 0;
 
@@ -247,6 +249,9 @@ CrystalCavern.Game = class Game {
     const collected = this.crystals.filter((c) => c.collected).length;
     this.ui.crystalsText.textContent = `${collected} / ${this.crystals.length}`;
     this.ui.levelText.textContent = `Level ${this.level.id}: ${this.level.name}`;
+    if (this.ui.dashCount) {
+      this.ui.dashCount.textContent = Number.isFinite(this.dashesLeft) ? `${this.dashesLeft}` : '∞';
+    }
     this.ui.scoreText.textContent = `${this.totalScore + this.score}`;
   }
 
@@ -542,16 +547,25 @@ CrystalCavern.Game = class Game {
       else p.vx -= Math.sign(p.vx) * decel * dt;
     }
 
-    // Dash trigger
+    // Dash trigger (respects strict resource cap in Level 2)
     if (flags.dash && p.dashCooldown <= 0 && p.dashTimer <= 0) {
-      p.dashTimer = cfg.DASH_DURATION;
-      p.dashCooldown = this.levelDashCooldown || cfg.DASH_COOLDOWN;
-      p.vx = p.facing * cfg.DASH_SPEED;
-      p.vy = 0;
-      p.scaleX = 1.28;
-      p.scaleY = 0.78;
-      this.audio.playDash();
-      this._spawnBurst(p.cx, p.cy, this.level.theme.crystalGlow, 8);
+      if (this.dashesLeft <= 0) {
+        this.audio.playHurt();
+        this.floatingTexts.push(new CrystalCavern.FloatingText(p.cx, p.y - 10, 'NO DASHES!', '#fda4af'));
+      } else {
+        if (Number.isFinite(this.dashesLeft)) {
+          this.dashesLeft -= 1;
+          this._updateHUD();
+        }
+        p.dashTimer = cfg.DASH_DURATION;
+        p.dashCooldown = this.levelDashCooldown || cfg.DASH_COOLDOWN;
+        p.vx = p.facing * cfg.DASH_SPEED;
+        p.vy = 0;
+        p.scaleX = 1.28;
+        p.scaleY = 0.78;
+        this.audio.playDash();
+        this._spawnBurst(p.cx, p.cy, this.level.theme.crystalGlow, 8);
+      }
     }
 
     // Jump (coyote time + jump buffer)

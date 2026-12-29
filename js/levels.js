@@ -72,6 +72,7 @@ CrystalCavern.LEVELS = [
     difficulty: 'Hard • Strict Limits',
     maxHealth: 2,
     dashCooldown: 1.45,
+    maxDashes: 6,
     theme: {
       bgTop: '#130924',
       bgBottom: '#230d2f',
