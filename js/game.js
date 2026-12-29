@@ -413,6 +413,7 @@ CrystalCavern.Game = class Game {
         if (distX < 92 && this.player.y > st.y + st.h) {
           st.state = 'shaking';
           st.timer = 0.48;
+          this.audio.playCrack();
         }
       } else if (st.state === 'shaking') {
         st.timer -= dt;
@@ -495,7 +496,7 @@ CrystalCavern.Game = class Game {
           }
         }
         sw.active = true;
-        this.audio.playPortalUnlock();
+        this.audio.playSwitch();
         this._spawnBurst(sw.x + sw.w * 0.5, sw.y, '#22d3ee', 16);
         if (sw.action === 'disableSpikes' && this.spikes[sw.spikeIndex]) {
           this.spikes[sw.spikeIndex].disabled = true;
@@ -651,6 +652,7 @@ CrystalCavern.Game = class Game {
           if (plat.unstable && plat.crumbleState === 'solid') {
             plat.crumbleState = 'shaking';
             plat.crumbleTimer = plat.warnDuration || 0.78;
+            this.audio.playCrack();
             if (plat.chainGroup) {
               for (const other of this.platforms) {
                 if (other !== plat && other.chainGroup === plat.chainGroup && other.crumbleState === 'solid') {

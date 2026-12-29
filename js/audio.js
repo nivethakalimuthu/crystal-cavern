@@ -4,6 +4,8 @@ CrystalCavern.Audio = class AudioManager {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.musicTimer = null;
+    this.musicStep = 0;
   }
 
   unlock() {
@@ -16,11 +18,37 @@ CrystalCavern.Audio = class AudioManager {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    this.startMusic();
   }
 
   toggleMute() {
     this.muted = !this.muted;
     return this.muted;
+  }
+
+  startMusic() {
+    if (this.musicTimer || !this.ctx) return;
+    // Soft crystalline pentatonic arpeggio loop + faint cave ambience pulse
+    const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 392.0];
+    this.musicTimer = setInterval(() => {
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+      const n = notes[this.musicStep % notes.length];
+      this.tone(n, n * 1.003, 0.9, 'sine', 0.022);
+      if (this.musicStep % 4 === 0) {
+        this.tone(130.81, 130.81, 1.4, 'triangle', 0.018); // deep cavern hum
+      }
+      this.musicStep++;
+    }, 680);
+  }
+
+  playCrack() {
+    this.tone(160, 72, 0.14, 'sawtooth', 0.08);
+    this.tone(95, 48, 0.18, 'square', 0.05, 0.03);
+  }
+
+  playSwitch() {
+    this.tone(520, 780, 0.14, 'triangle', 0.1);
+    this.tone(780, 1040, 0.22, 'sine', 0.08, 0.07);
   }
 
   tone(freq, endFreq, duration, type = 'sine', volume = 0.12, delay = 0) {
