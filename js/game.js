@@ -26,6 +26,7 @@ CrystalCavern.Game = class Game {
     this.cameraX = 0;
     this.shakeTime = 0;
     this.shakeIntensity = 0;
+    this.screenShakeEnabled = true;
     this.elapsedTime = 0;
     this.lastFrameTime = 0;
     this.rafId = null;
@@ -62,16 +63,57 @@ CrystalCavern.Game = class Game {
   }
 
   _bindUI() {
+    const showMenuPanel = (panelId) => {
+      ['menu-main', 'menu-levels', 'menu-instructions', 'menu-settings'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== panelId);
+      });
+    };
+    this._showMenuPanel = showMenuPanel;
+
     document.getElementById('btn-start').addEventListener('click', () => {
       this.audio.unlock();
       this.totalScore = 0;
       this.loadLevel(0, true);
     });
-    document.getElementById('btn-start-l2').addEventListener('click', () => {
+    document.getElementById('btn-open-levels').addEventListener('click', () => showMenuPanel('menu-levels'));
+    document.getElementById('btn-open-instructions').addEventListener('click', () => showMenuPanel('menu-instructions'));
+    document.getElementById('btn-open-settings').addEventListener('click', () => showMenuPanel('menu-settings'));
+    document.getElementById('btn-back-from-levels').addEventListener('click', () => showMenuPanel('menu-main'));
+    document.getElementById('btn-back-from-instructions').addEventListener('click', () => showMenuPanel('menu-main'));
+    document.getElementById('btn-back-from-settings').addEventListener('click', () => showMenuPanel('menu-main'));
+
+    document.getElementById('btn-select-l1').addEventListener('click', () => {
+      this.audio.unlock();
+      this.totalScore = 0;
+      this.loadLevel(0, true);
+    });
+    document.getElementById('btn-select-l2').addEventListener('click', () => {
       this.audio.unlock();
       this.totalScore = 0;
       this.loadLevel(1, true);
     });
+
+    const sfxToggle = document.getElementById('setting-sfx');
+    if (sfxToggle) {
+      sfxToggle.addEventListener('change', () => {
+        this.audio.muted = !sfxToggle.checked;
+        this.ui.btnMute.textContent = this.audio.muted ? '🔇' : '🔊';
+      });
+    }
+    const shakeToggle = document.getElementById('setting-shake');
+    if (shakeToggle) {
+      shakeToggle.addEventListener('change', () => {
+        this.screenShakeEnabled = shakeToggle.checked;
+      });
+    }
+    const motionToggle = document.getElementById('setting-motion');
+    if (motionToggle) {
+      motionToggle.addEventListener('change', () => {
+        document.body.classList.toggle('reduced-motion', !motionToggle.checked);
+      });
+    }
+
     document.getElementById('btn-resume').addEventListener('click', () => this.togglePause());
     document.getElementById('btn-restart-pause').addEventListener('click', () => this.loadLevel(this.levelIndex, true));
     document.getElementById('btn-menu-pause').addEventListener('click', () => this.returnToMenu());
@@ -118,6 +160,7 @@ CrystalCavern.Game = class Game {
   returnToMenu() {
     this.state = 'menu';
     this.loadLevel(0, false);
+    if (this._showMenuPanel) this._showMenuPanel('menu-main');
     this._showOverlay('menu');
   }
 
@@ -477,6 +520,7 @@ CrystalCavern.Game = class Game {
   }
 
   _triggerShake(duration, intensity) {
+    if (!this.screenShakeEnabled) return;
     this.shakeTime = Math.max(this.shakeTime, duration);
     this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
   }

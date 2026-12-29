@@ -30,23 +30,142 @@
         </div>
       </div>
 
-      <!-- Title Overlay -->
-      <div id="overlay-menu" class="overlay">
-        <div class="panel">
-          <div class="badge">2D Fantasy Platformer</div>
-          <h1 class="title">CRYSTAL <span>CAVERN</span></h1>
-          <p class="subtitle">
-            Gather the glowing shards to awaken the ancient portal across two subterranean realms.
-          </p>
-          <div class="level-select">
-            <button id="btn-start" class="btn btn-primary" type="button">Play Game</button>
-            <button id="btn-start-l2" class="btn btn-secondary" type="button">Level 2</button>
+      <!-- Title / Main Menu Overlay -->
+      <div id="overlay-menu" class="overlay menu-overlay">
+        <!-- Animated Magical Crystal Background -->
+        <div class="menu-bg" aria-hidden="true">
+          <div class="aurora aurora-1"></div>
+          <div class="aurora aurora-2"></div>
+          <div class="aurora aurora-3"></div>
+          <div class="sparkles">
+            <span class="sparkle s1"></span>
+            <span class="sparkle s2"></span>
+            <span class="sparkle s3"></span>
+            <span class="sparkle s4"></span>
+            <span class="sparkle s5"></span>
+            <span class="sparkle s6"></span>
+            <span class="sparkle s7"></span>
+            <span class="sparkle s8"></span>
           </div>
-          <div class="controls-hint">
-            <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
-            <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> Jump</span>
-            <span><kbd>Shift</kbd> / <kbd>X</kbd> Dash</span>
-            <span><kbd>P</kbd> Pause</span>
+          <!-- Left Glowing Crystal Cluster -->
+          <div class="crystal-cluster cluster-left">
+            <span class="shard shard-purple sh-1"></span>
+            <span class="shard shard-blue sh-2"></span>
+            <span class="shard shard-cyan sh-3"></span>
+            <span class="shard shard-blue sh-4"></span>
+          </div>
+          <!-- Right Glowing Crystal Cluster -->
+          <div class="crystal-cluster cluster-right">
+            <span class="shard shard-cyan sh-1"></span>
+            <span class="shard shard-purple sh-2"></span>
+            <span class="shard shard-blue sh-3"></span>
+            <span class="shard shard-purple sh-4"></span>
+          </div>
+          <!-- Top Hanging Crystals -->
+          <div class="crystal-cluster cluster-top">
+            <span class="shard shard-cyan st-1"></span>
+            <span class="shard shard-purple st-2"></span>
+            <span class="shard shard-blue st-3"></span>
+          </div>
+        </div>
+
+        <!-- Main Menu Card -->
+        <div id="menu-main" class="panel menu-panel">
+          <div class="badge menu-badge">✦ 2D Fantasy Platformer ✦</div>
+          <h1 class="title menu-title">CRYSTAL <span>CAVERN</span></h1>
+          <p class="subtitle menu-subtitle">
+            Awaken the ancient portals deep beneath the earth across shimmering subterranean realms.
+          </p>
+          <div class="menu-buttons">
+            <button id="btn-start" class="btn btn-primary menu-btn" type="button">
+              <span class="btn-icon">▶</span> Play Game
+            </button>
+            <button id="btn-open-levels" class="btn btn-crystal-blue menu-btn" type="button">
+              <span class="btn-icon">◈</span> Level Selection
+            </button>
+            <button id="btn-open-instructions" class="btn btn-crystal-purple menu-btn" type="button">
+              <span class="btn-icon">✧</span> Instructions
+            </button>
+            <button id="btn-open-settings" class="btn btn-ghost menu-btn" type="button">
+              <span class="btn-icon">⚙</span> Settings
+            </button>
+          </div>
+        </div>
+
+        <!-- Level Selection Panel -->
+        <div id="menu-levels" class="panel menu-panel sub-panel hidden">
+          <div class="badge badge-cyan">Choose Your Realm</div>
+          <h2 class="heading">Level Selection</h2>
+          <div class="level-cards">
+            <button id="btn-select-l1" class="level-card level-card-emerald" type="button">
+              <span class="level-card-num">01</span>
+              <span class="level-card-name">Emerald Grotto</span>
+              <span class="level-card-meta">8 Crystals • Normal</span>
+            </button>
+            <button id="btn-select-l2" class="level-card level-card-amethyst" type="button">
+              <span class="level-card-num">02</span>
+              <span class="level-card-name">Amethyst Spire</span>
+              <span class="level-card-meta">10 Crystals • Challenging</span>
+            </button>
+          </div>
+          <div class="btn-row">
+            <button id="btn-back-from-levels" class="btn btn-ghost" type="button">← Back</button>
+          </div>
+        </div>
+
+        <!-- Instructions Panel -->
+        <div id="menu-instructions" class="panel menu-panel sub-panel hidden">
+          <div class="badge">Adventurer's Guide</div>
+          <h2 class="heading">Instructions</h2>
+          <div class="instructions-grid">
+            <div class="instruction-item">
+              <strong>Move</strong>
+              <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd></span>
+            </div>
+            <div class="instruction-item">
+              <strong>Jump</strong>
+              <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd></span>
+            </div>
+            <div class="instruction-item">
+              <strong>Crystal Dash</strong>
+              <span><kbd>Shift</kbd> / <kbd>X</kbd> / <kbd>J</kbd></span>
+            </div>
+            <div class="instruction-item">
+              <strong>Pause / Restart</strong>
+              <span><kbd>P</kbd> / <kbd>R</kbd></span>
+            </div>
+          </div>
+          <p class="subtitle compact-subtitle">
+            Collect all glowing crystals to unlock the exit portal. Stomp slimes and bats from above, and avoid spikes and deep pits.
+          </p>
+          <div class="btn-row">
+            <button id="btn-back-from-instructions" class="btn btn-ghost" type="button">← Back</button>
+          </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div id="menu-settings" class="panel menu-panel sub-panel hidden">
+          <div class="badge badge-cyan">Preferences</div>
+          <h2 class="heading">Settings</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Sound Effects</span>
+              <input id="setting-sfx" type="checkbox" checked />
+              <span class="toggle"></span>
+            </label>
+            <label class="setting-row">
+              <span>Screen Shake</span>
+              <input id="setting-shake" type="checkbox" checked />
+              <span class="toggle"></span>
+            </label>
+            <label class="setting-row">
+              <span>Menu Animations</span>
+              <input id="setting-motion" type="checkbox" checked />
+              <span class="toggle"></span>
+            </label>
+          </div>
+          <div class="btn-row">
+            <button id="btn-back-from-settings" class="btn btn-ghost" type="button">← Back</button>
           </div>
         </div>
       </div>
