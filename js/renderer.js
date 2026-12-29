@@ -300,28 +300,72 @@ CrystalCavern.Renderer = class Renderer {
     ctx.arc(cx, cy, 26 * pulse, 0, Math.PI * 2);
     ctx.fill();
 
-    // Diamond shard
+    // Distinct crystal silhouette per type
     ctx.save();
     ctx.translate(cx, cy);
     ctx.fillStyle = glowColor;
-    ctx.beginPath();
-    ctx.moveTo(0, -14);
-    ctx.lineTo(10, -2);
-    ctx.lineTo(6, 13);
-    ctx.lineTo(-6, 13);
-    ctx.lineTo(-10, -2);
-    ctx.closePath();
-    ctx.fill();
 
-    // Inner bright facet
-    ctx.fillStyle = coreColor;
-    ctx.beginPath();
-    ctx.moveTo(0, -11);
-    ctx.lineTo(4, -2);
-    ctx.lineTo(0, 9);
-    ctx.lineTo(-5, -2);
-    ctx.closePath();
-    ctx.fill();
+    if (c.type === 'blue') {
+      // Hexagonal Sapphire Gem
+      ctx.beginPath();
+      ctx.moveTo(0, -13);
+      ctx.lineTo(11, -5);
+      ctx.lineTo(11, 5);
+      ctx.lineTo(0, 13);
+      ctx.lineTo(-11, 5);
+      ctx.lineTo(-11, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.moveTo(0, -9);
+      ctx.lineTo(6, -3);
+      ctx.lineTo(6, 3);
+      ctx.lineTo(0, 9);
+      ctx.lineTo(-6, 3);
+      ctx.lineTo(-6, -3);
+      ctx.closePath();
+      ctx.fill();
+    } else if (c.type === 'purple') {
+      // Radiant 4-point Amethyst Star Crystal
+      ctx.rotate(Math.sin(time * 2 + c.bobPhase) * 0.18);
+      ctx.beginPath();
+      ctx.moveTo(0, -16);
+      ctx.lineTo(5, -5);
+      ctx.lineTo(15, 0);
+      ctx.lineTo(5, 5);
+      ctx.lineTo(0, 16);
+      ctx.lineTo(-5, 5);
+      ctx.lineTo(-15, 0);
+      ctx.lineTo(-5, -5);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // Classic Cyan Diamond Shard
+      ctx.beginPath();
+      ctx.moveTo(0, -14);
+      ctx.lineTo(10, -2);
+      ctx.lineTo(6, 13);
+      ctx.lineTo(-6, 13);
+      ctx.lineTo(-10, -2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.moveTo(0, -11);
+      ctx.lineTo(4, -2);
+      ctx.lineTo(0, 9);
+      ctx.lineTo(-5, -2);
+      ctx.closePath();
+      ctx.fill();
+    }
     ctx.restore();
   }
 
