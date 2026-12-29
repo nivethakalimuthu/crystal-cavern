@@ -27,6 +27,10 @@ CrystalCavern.Game = class Game {
     this.shakeTime = 0;
     this.shakeIntensity = 0;
     this.screenShakeEnabled = true;
+    this.level2Unlocked = false;
+    try {
+      this.level2Unlocked = localStorage.getItem('crystal_cavern_l2_unlocked') === '1';
+    } catch (_) {}
     this.elapsedTime = 0;
     this.lastFrameTime = 0;
     this.rafId = null;
@@ -96,10 +100,12 @@ CrystalCavern.Game = class Game {
       this.loadLevel(0, true);
     });
     document.getElementById('btn-select-l2').addEventListener('click', () => {
+      if (!this.level2Unlocked) return;
       this.audio.unlock();
       this.totalScore = 0;
       this.loadLevel(1, true);
     });
+    this._updateLevel2Card();
 
     const sfxToggle = document.getElementById('setting-sfx');
     if (sfxToggle) {
@@ -643,6 +649,26 @@ CrystalCavern.Game = class Game {
     }
   }
 
+  _updateLevel2Card() {
+    const btn = document.getElementById('btn-select-l2');
+    const tag = document.getElementById('l2-card-tag');
+    const meta = document.getElementById('l2-card-meta');
+    if (!btn || !tag || !meta) return;
+    if (this.level2Unlocked) {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      tag.textContent = '02 • CHALLENGE';
+      meta.textContent = '10 Crystals • 2 Hearts • Strict Limits';
+    } else {
+      btn.disabled = true;
+      btn.style.opacity = '0.55';
+      btn.style.cursor = 'not-allowed';
+      tag.textContent = '02 • LOCKED';
+      meta.textContent = 'Clear Level 1 to Unlock';
+    }
+  }
+
   _handleLevelClear() {
     this.audio.playLevelClear();
     const isFinalLevel = this.levelIndex >= CrystalCavern.LEVELS.length - 1;
@@ -652,9 +678,14 @@ CrystalCavern.Game = class Game {
       this.ui.victoryStats.textContent = `Final Score: ${this.totalScore}`;
       this._showOverlay('victory');
     } else {
+      this.level2Unlocked = true;
+      try {
+        localStorage.setItem('crystal_cavern_l2_unlocked', '1');
+      } catch (_) {}
+      this._updateLevel2Card();
       this.state = 'levelComplete';
       this.ui.levelClearTitle.textContent = `${this.level.name} Cleared!`;
-      this.ui.levelClearStats.textContent = `Level Score: ${this.score} • Ready for Amethyst Spire`;
+      this.ui.levelClearStats.textContent = `Level Score: ${this.score} • Level 2 Unlocked!`;
       this._showOverlay('levelComplete');
     }
   }
