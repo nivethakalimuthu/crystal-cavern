@@ -634,10 +634,18 @@ CrystalCavern.Game = class Game {
           // Ride moving platforms
           p.x += plat.dx;
           p.y += plat.dy;
-          // Trigger unstable crumbling formation warning
+          // Trigger unstable crumbling formation warning (plus chain-linked platforms!)
           if (plat.unstable && plat.crumbleState === 'solid') {
             plat.crumbleState = 'shaking';
-            plat.crumbleTimer = 0.78;
+            plat.crumbleTimer = plat.warnDuration || 0.78;
+            if (plat.chainGroup) {
+              for (const other of this.platforms) {
+                if (other !== plat && other.chainGroup === plat.chainGroup && other.crumbleState === 'solid') {
+                  other.crumbleState = 'shaking';
+                  other.crumbleTimer = (other.warnDuration || 0.78) + 0.32;
+                }
+              }
+            }
           }
           if (!wasOnGround) {
             p.scaleX = 1.22;

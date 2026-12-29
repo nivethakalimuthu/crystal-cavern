@@ -45,6 +45,30 @@ CrystalCavern.Renderer = class Renderer {
     const shakeY = game.shakeTime > 0 ? (Math.random() - 0.5) * game.shakeIntensity : 0;
     ctx.translate(Math.round(-game.cameraX + shakeX), Math.round(shakeY));
 
+    // Draw chain links connecting linked unstable platforms
+    const chains = {};
+    for (const p of game.platforms) {
+      if (p.chainGroup) {
+        (chains[p.chainGroup] = chains[p.chainGroup] || []).push(p);
+      }
+    }
+    for (const group of Object.values(chains)) {
+      if (group.length < 2) continue;
+      ctx.save();
+      ctx.strokeStyle = group.some((p) => p.crumbleState === 'shaking') ? '#fb923c' : 'rgba(251, 146, 60, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      for (let i = 0; i < group.length - 1; i++) {
+        const a = group[i];
+        const b = group[i + 1];
+        ctx.moveTo(a.x + a.w * 0.5, a.y + a.h * 0.5);
+        ctx.lineTo(b.x + b.w * 0.5, b.y + b.h * 0.5);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Draw platforms
     for (const p of game.platforms) {
       this._drawPlatform(ctx, p, theme);

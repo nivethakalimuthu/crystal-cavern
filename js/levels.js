@@ -93,9 +93,9 @@ CrystalCavern.LEVELS = [
     platforms: [
       // Starting ledge
       { x: 0, y: 460, w: 280, h: 100 },
-      // Stepping stones
-      { x: 330, y: 410, w: 110, h: 22, unstable: true },
-      { x: 490, y: 345, w: 115, h: 22, unstable: true },
+      // Connected unstable stepping stones (chain collapse!)
+      { x: 330, y: 410, w: 110, h: 22, unstable: true, chainGroup: 'bridge_a', warnDuration: 0.6 },
+      { x: 490, y: 345, w: 115, h: 22, unstable: true, chainGroup: 'bridge_a', warnDuration: 0.6 },
       // Horizontal moving bridge
       { x: 650, y: 320, w: 100, h: 22, moving: { axis: 'x', range: 90, speed: 1.7, phase: 0 } },
       // Mid sanctuary
