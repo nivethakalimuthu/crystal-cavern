@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crystal Cavern</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="canvas-wrap">
+      <canvas id="game-canvas" aria-label="Crystal Cavern Game Canvas"></canvas>
+
+      <!-- Minimal HUD -->
+      <div id="hud" class="hud hidden">
+        <div class="hud-group hud-left">
+          <div class="hud-pill" id="hud-health" title="Health"></div>
+          <div class="hud-pill hud-crystals" title="Crystals">
+            <span class="crystal-icon" aria-hidden="true"></span>
+            <span id="hud-crystals-text">0 / 0</span>
+          </div>
+        </div>
+        <div class="hud-group hud-center">
+          <div class="hud-pill hud-level" id="hud-level-text">Level 1: Emerald Grotto</div>
+        </div>
+        <div class="hud-group hud-right">
+          <div class="hud-pill hud-score" id="hud-score-text">0</div>
+          <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-pause" class="icon-btn" type="button" title="Pause (P)" aria-label="Pause">⏸</button>
+        </div>
+      </div>
+
+      <!-- Title Overlay -->
+      <div id="overlay-menu" class="overlay">
+        <div class="panel">
+          <div class="badge">2D Fantasy Platformer</div>
+          <h1 class="title">CRYSTAL <span>CAVERN</span></h1>
+          <p class="subtitle">
+            Gather the glowing shards to awaken the ancient portal across two subterranean realms.
+          </p>
+          <div class="level-select">
+            <button id="btn-start" class="btn btn-primary" type="button">Play Game</button>
+            <button id="btn-start-l2" class="btn btn-secondary" type="button">Level 2</button>
+          </div>
+          <div class="controls-hint">
+            <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Move</span>
+            <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> Jump</span>
+            <span><kbd>Shift</kbd> / <kbd>X</kbd> Dash</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div id="overlay-pause" class="overlay hidden">
+        <div class="panel panel-compact">
+          <h2 class="heading">Paused</h2>
+          <div class="btn-row">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-restart-pause" class="btn btn-secondary" type="button">Restart</button>
+            <button id="btn-menu-pause" class="btn btn-ghost" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Clear Overlay -->
+      <div id="overlay-level-clear" class="overlay hidden">
+        <div class="panel panel-compact">
+          <div class="badge badge-emerald">Portal Awakened</div>
+          <h2 class="heading" id="level-clear-title">Level Complete!</h2>
+          <p class="stats-line" id="level-clear-stats"></p>
+          <div class="btn-row">
+            <button id="btn-next-level" class="btn btn-primary" type="button">Next Level</button>
+            <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="overlay-gameover" class="overlay hidden">
+        <div class="panel panel-compact">
+          <div class="badge badge-danger">Defeated</div>
+          <h2 class="heading">Shattered in the Deep</h2>
+          <p class="stats-line" id="gameover-stats"></p>
+          <div class="btn-row">
+            <button id="btn-retry" class="btn btn-primary" type="button">Try Again</button>
+            <button id="btn-menu-gameover" class="btn btn-ghost" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="overlay-victory" class="overlay hidden">
+        <div class="panel">
+          <div class="badge badge-emerald">Quest Complete</div>
+          <h2 class="heading victory-title">Master of the Cavern!</h2>
+          <p class="subtitle">You restored the light of Emerald Grotto and Amethyst Spire.</p>
+          <p class="stats-line" id="victory-stats"></p>
+          <div class="btn-row">
+            <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+            <button id="btn-menu-victory" class="btn btn-ghost" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Controls -->
+      <div id="touch-controls" class="touch-controls hidden" aria-hidden="true">
+        <div class="touch-cluster">
+          <button class="touch-btn" data-control="left" type="button">◀</button>
+          <button class="touch-btn" data-control="right" type="button">▶</button>
+        </div>
+        <div class="touch-cluster">
+          <button class="touch-btn touch-dash" data-control="dash" type="button">✦</button>
+          <button class="touch-btn touch-jump" data-control="jump" type="button">▲</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

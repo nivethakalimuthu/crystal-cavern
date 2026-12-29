@@ -1,0 +1,506 @@
+window.CrystalCavern = window.CrystalCavern || {};
+
+CrystalCavern.Game = class Game {
+  constructor() {
+    this.canvas = document.getElementById('game-canvas');
+    this.renderer = new CrystalCavern.Renderer(this.canvas);
+    this.input = new CrystalCavern.Input();
+    this.audio = new CrystalCavern.Audio();
+
+    this.state = 'menu'; // menu, playing, paused, levelComplete, victory, gameOver
+    this.levelIndex = 0;
+    this.level = CrystalCavern.LEVELS[0];
+    this.score = 0;
+    this.totalScore = 0;
+
+    this.platforms = [];
+    this.spikes = [];
+    this.crystals = [];
+    this.enemies = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.portal = { x: 0, y: 0, w: 48, h: 72 };
+    this.portalUnlocked = false;
+    this.player = new CrystalCavern.Player(64, 390);
+
+    this.cameraX = 0;
+    this.shakeTime = 0;
+    this.shakeIntensity = 0;
+    this.elapsedTime = 0;
+    this.lastFrameTime = 0;
+    this.rafId = null;
+
+    this._cacheUI();
+    this._bindUI();
+    this._setupResize();
+    this.loadLevel(0, false);
+    this._showOverlay('menu');
+    this.startLoop();
+  }
+
+  _cacheUI() {
+    this.ui = {
+      hud: document.getElementById('hud'),
+      health: document.getElementById('hud-health'),
+      crystalsText: document.getElementById('hud-crystals-text'),
+      levelText: document.getElementById('hud-level-text'),
+      scoreText: document.getElementById('hud-score-text'),
+      btnMute: document.getElementById('btn-mute'),
+      btnPause: document.getElementById('btn-pause'),
+      overlays: {
+        menu: document.getElementById('overlay-menu'),
+        pause: document.getElementById('overlay-pause'),
+        levelComplete: document.getElementById('overlay-level-clear'),
+        gameOver: document.getElementById('overlay-gameover'),
+        victory: document.getElementById('overlay-victory'),
+      },
+      levelClearTitle: document.getElementById('level-clear-title'),
+      levelClearStats: document.getElementById('level-clear-stats'),
+      gameoverStats: document.getElementById('gameover-stats'),
+      victoryStats: document.getElementById('victory-stats'),
+    };
+  }
+
+  _bindUI() {
+    document.getElementById('btn-start').addEventListener('click', () => {
+      this.audio.unlock();
+      this.totalScore = 0;
+      this.loadLevel(0, true);
+    });
+    document.getElementById('btn-start-l2').addEventListener('click', () => {
+      this.audio.unlock();
+      this.totalScore = 0;
+      this.loadLevel(1, true);
+    });
+    document.getElementById('btn-resume').addEventListener('click', () => this.togglePause());
+    document.getElementById('btn-restart-pause').addEventListener('click', () => this.loadLevel(this.levelIndex, true));
+    document.getElementById('btn-menu-pause').addEventListener('click', () => this.returnToMenu());
+    document.getElementById('btn-next-level').addEventListener('click', () => {
+      this.totalScore += this.score;
+      this.loadLevel(this.levelIndex + 1, true);
+    });
+    document.getElementById('btn-replay-level').addEventListener('click', () => this.loadLevel(this.levelIndex, true));
+    document.getElementById('btn-retry').addEventListener('click', () => this.loadLevel(this.levelIndex, true));
+    document.getElementById('btn-menu-gameover').addEventListener('click', () => this.returnToMenu());
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      this.totalScore = 0;
+      this.loadLevel(0, true);
+    });
+    document.getElementById('btn-menu-victory').addEventListener('click', () => this.returnToMenu());
+    this.ui.btnPause.addEventListener('click', () => this.togglePause());
+    this.ui.btnMute.addEventListener('click', () => {
+      this.audio.unlock();
+      const muted = this.audio.toggleMute();
+      this.ui.btnMute.textContent = muted ? '🔇' : '🔊';
+    });
+  }
+
+  _setupResize() {
+    const resize = () => {
+      const C = CrystalCavern.CONFIG;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.canvas.width = C.VIEW_WIDTH * dpr;
+      this.canvas.height = C.VIEW_HEIGHT * dpr;
+      this.renderer.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+  }
+
+  _showOverlay(name) {
+    Object.values(this.ui.overlays).forEach((el) => el.classList.add('hidden'));
+    if (name && this.ui.overlays[name]) {
+      this.ui.overlays[name].classList.remove('hidden');
+    }
+    this.ui.hud.classList.toggle('hidden', name === 'menu');
+  }
+
+  returnToMenu() {
+    this.state = 'menu';
+    this.loadLevel(0, false);
+    this._showOverlay('menu');
+  }
+
+  togglePause() {
+    if (this.state === 'playing') {
+      this.state = 'paused';
+      this._showOverlay('pause');
+    } else if (this.state === 'paused') {
+      this.state = 'playing';
+      this._showOverlay(null);
+    }
+  }
+
+  loadLevel(index, startPlaying = true) {
+    this.levelIndex = Math.max(0, Math.min(index, CrystalCavern.LEVELS.length - 1));
+    const def = CrystalCavern.LEVELS[this.levelIndex];
+    this.level = def;
+    this.score = 0;
+    this.portalUnlocked = false;
+    this.particles = [];
+    this.floatingTexts = [];
+
+    this.platforms = def.platforms.map((p) => ({
+      ...p,
+      baseX: p.x,
+      baseY: p.y,
+      dx: 0,
+      dy: 0,
+      moving: p.moving ? { ...p.moving } : null,
+    }));
+    this.spikes = def.spikes.map((s) => ({ ...s }));
+    this.crystals = def.crystals.map((c) => new CrystalCavern.Crystal(c.x, c.y));
+    this.enemies = def.enemies.map((e) => new CrystalCavern.Enemy(e));
+    this.portal = { ...def.portal };
+    this.player.reset(def.spawn.x, def.spawn.y);
+    this.cameraX = 0;
+    this.shakeTime = 0;
+
+    this._updateHUD();
+    if (startPlaying) {
+      this.state = 'playing';
+      this._showOverlay(null);
+    }
+  }
+
+  _updateHUD() {
+    // Health hearts
+    this.ui.health.innerHTML = '';
+    for (let i = 0; i < this.player.maxHealth; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'heart' + (i >= this.player.health ? ' empty' : '');
+      this.ui.health.appendChild(heart);
+    }
+
+    const collected = this.crystals.filter((c) => c.collected).length;
+    this.ui.crystalsText.textContent = `${collected} / ${this.crystals.length}`;
+    this.ui.levelText.textContent = `Level ${this.level.id}: ${this.level.name}`;
+    this.ui.scoreText.textContent = `${this.totalScore + this.score}`;
+  }
+
+  startLoop() {
+    this.lastFrameTime = performance.now();
+    const tick = (now) => {
+      const rawDt = (now - this.lastFrameTime) / 1000;
+      this.lastFrameTime = now;
+      const dt = Math.min(rawDt, CrystalCavern.CONFIG.FIXED_DT_MAX);
+      this.elapsedTime += dt;
+
+      this.update(dt);
+      this.renderer.render(this, this.elapsedTime);
+
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  update(dt) {
+    const flags = this.input.consumeFrameFlags();
+    if (flags.pause && (this.state === 'playing' || this.state === 'paused')) {
+      this.togglePause();
+      return;
+    }
+    if (flags.restart && (this.state === 'playing' || this.state === 'gameOver')) {
+      this.loadLevel(this.levelIndex, true);
+      return;
+    }
+
+    if (this.state !== 'playing') {
+      // Gentle background animation on menu
+      for (const c of this.crystals) c.update(dt);
+      return;
+    }
+
+    if (this.shakeTime > 0) this.shakeTime -= dt;
+
+    // 1. Update moving platforms
+    for (const p of this.platforms) {
+      if (p.moving) {
+        const prevX = p.x;
+        const prevY = p.y;
+        const offset = Math.sin(this.elapsedTime * p.moving.speed + p.moving.phase) * p.moving.range;
+        if (p.moving.axis === 'x') p.x = p.baseX + offset;
+        else p.y = p.baseY + offset;
+        p.dx = p.x - prevX;
+        p.dy = p.y - prevY;
+      } else {
+        p.dx = 0;
+        p.dy = 0;
+      }
+    }
+
+    // 2. Update player physics & collision
+    this._updatePlayer(dt, flags);
+
+    // 3. Update collectibles
+    for (const c of this.crystals) {
+      if (c.collected) continue;
+      c.update(dt);
+      if (this._aabb(this.player, { x: c.x - 11, y: c.drawY - 14, w: 22, h: 28 })) {
+        c.collected = true;
+        this.score += 100;
+        this.audio.playCrystal();
+        this._spawnBurst(c.x, c.drawY, this.level.theme.crystalGlow, 12);
+        this.floatingTexts.push(new CrystalCavern.FloatingText(c.x, c.drawY - 10, '+100', this.level.theme.crystalCore));
+        this._checkPortalUnlock();
+        this._updateHUD();
+      }
+    }
+
+    // 4. Update enemies & collision
+    for (const e of this.enemies) {
+      e.update(dt);
+      if (!e.alive) continue;
+      if (this._aabb(this.player, e)) {
+        const isStomp = this.player.vy > 0 && this.player.y + this.player.h - this.player.vy * dt <= e.y + 14;
+        if (isStomp) {
+          e.alive = false;
+          this.player.vy = -CrystalCavern.CONFIG.PLAYER.JUMP_FORCE * 0.72;
+          this.score += 150;
+          this.audio.playStomp();
+          this._spawnBurst(e.x + e.w * 0.5, e.y + e.h * 0.5, '#fb7185', 14);
+          this.floatingTexts.push(new CrystalCavern.FloatingText(e.x + e.w * 0.5, e.y, '+150', '#fde68a'));
+          this._triggerShake(0.12, 5);
+          this._updateHUD();
+        } else {
+          this._hurtPlayer(e.x + e.w * 0.5);
+        }
+      }
+    }
+
+    // 5. Hazard spikes
+    for (const s of this.spikes) {
+      if (this._aabb(this.player, { x: s.x + 4, y: s.y + 4, w: s.w - 8, h: s.h - 4 })) {
+        this._hurtPlayer(s.x + s.w * 0.5);
+      }
+    }
+
+    // 6. Pitfall check
+    if (this.player.y > this.level.worldHeight + 60) {
+      this._hurtPlayer(this.player.cx, true);
+    }
+
+    // 7. Exit portal check
+    if (this.portalUnlocked && this._aabb(this.player, this.portal)) {
+      this._handleLevelClear();
+    }
+
+    // 8. Particles & floating text
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      this.particles[i].update(dt);
+      if (this.particles[i].life <= 0) this.particles.splice(i, 1);
+    }
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      this.floatingTexts[i].update(dt);
+      if (this.floatingTexts[i].life <= 0) this.floatingTexts.splice(i, 1);
+    }
+
+    // 9. Smooth camera follow clamped to level bounds
+    const targetCamX = this.player.cx - CrystalCavern.CONFIG.VIEW_WIDTH * 0.42;
+    const maxCamX = Math.max(0, this.level.worldWidth - CrystalCavern.CONFIG.VIEW_WIDTH);
+    const clampedTarget = Math.max(0, Math.min(maxCamX, targetCamX));
+    this.cameraX += (clampedTarget - this.cameraX) * Math.min(1, dt * 7);
+  }
+
+  _updatePlayer(dt, flags) {
+    const p = this.player;
+    const cfg = CrystalCavern.CONFIG.PLAYER;
+
+    if (p.invulnTimer > 0) p.invulnTimer -= dt;
+    if (p.dashCooldown > 0) p.dashCooldown -= dt;
+    if (p.coyoteTimer > 0) p.coyoteTimer -= dt;
+    if (p.jumpBufferTimer > 0) p.jumpBufferTimer -= dt;
+    if (flags.jump) p.jumpBufferTimer = cfg.JUMP_BUFFER;
+
+    // Horizontal input
+    const moveDir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (moveDir !== 0 && p.dashTimer <= 0) {
+      p.facing = moveDir;
+      p.vx += moveDir * cfg.ACCEL * dt;
+      if (Math.abs(p.vx) > cfg.SPEED) p.vx = moveDir * cfg.SPEED;
+      p.runPhase += dt * 10;
+    } else if (p.dashTimer <= 0) {
+      const decel = p.onGround ? cfg.FRICTION : cfg.AIR_DRAG;
+      if (Math.abs(p.vx) <= decel * dt) p.vx = 0;
+      else p.vx -= Math.sign(p.vx) * decel * dt;
+    }
+
+    // Dash trigger
+    if (flags.dash && p.dashCooldown <= 0 && p.dashTimer <= 0) {
+      p.dashTimer = cfg.DASH_DURATION;
+      p.dashCooldown = cfg.DASH_COOLDOWN;
+      p.vx = p.facing * cfg.DASH_SPEED;
+      p.vy = 0;
+      p.scaleX = 1.28;
+      p.scaleY = 0.78;
+      this.audio.playDash();
+      this._spawnBurst(p.cx, p.cy, this.level.theme.crystalGlow, 8);
+    }
+
+    // Jump (coyote time + jump buffer)
+    if (p.jumpBufferTimer > 0 && p.coyoteTimer > 0 && p.dashTimer <= 0) {
+      p.vy = -cfg.JUMP_FORCE;
+      p.onGround = false;
+      p.coyoteTimer = 0;
+      p.jumpBufferTimer = 0;
+      p.scaleX = 0.78;
+      p.scaleY = 1.25;
+      this.audio.playJump();
+      this._spawnBurst(p.cx, p.y + p.h, '#cbd5e1', 5, 220);
+    }
+
+    // Variable jump height when button released early
+    if (!this.input.jumpHeld && p.vy < -220 && p.dashTimer <= 0) {
+      p.vy *= 0.88;
+    }
+
+    // Gravity or dash decay
+    if (p.dashTimer > 0) {
+      p.dashTimer -= dt;
+      p.trail.push({ x: p.x, y: p.y, alpha: 1 });
+    } else {
+      p.vy = Math.min(CrystalCavern.CONFIG.MAX_FALL_SPEED, p.vy + CrystalCavern.CONFIG.GRAVITY * dt);
+    }
+
+    // Fade trail
+    for (let i = p.trail.length - 1; i >= 0; i--) {
+      p.trail[i].alpha -= dt * 5;
+      if (p.trail[i].alpha <= 0) p.trail.splice(i, 1);
+    }
+
+    // Move & resolve X
+    p.x += p.vx * dt;
+    p.x = Math.max(0, Math.min(this.level.worldWidth - p.w, p.x));
+    for (const plat of this.platforms) {
+      if (this._aabb(p, plat)) {
+        if (p.vx > 0) p.x = plat.x - p.w;
+        else if (p.vx < 0) p.x = plat.x + plat.w;
+        p.vx = 0;
+      }
+    }
+
+    // Move & resolve Y
+    const wasOnGround = p.onGround;
+    p.onGround = false;
+    p.y += p.vy * dt;
+    for (const plat of this.platforms) {
+      if (this._aabb(p, plat)) {
+        if (p.vy >= 0) {
+          p.y = plat.y - p.h;
+          p.vy = 0;
+          p.onGround = true;
+          p.coyoteTimer = cfg.COYOTE_TIME;
+          // Ride moving platforms
+          p.x += plat.dx;
+          p.y += plat.dy;
+          if (!wasOnGround) {
+            p.scaleX = 1.22;
+            p.scaleY = 0.82;
+          }
+        } else if (p.vy < 0) {
+          p.y = plat.y + plat.h;
+          p.vy = 0;
+        }
+      }
+    }
+
+    // Relax squash-and-stretch back to 1
+    p.scaleX += (1 - p.scaleX) * Math.min(1, dt * 14);
+    p.scaleY += (1 - p.scaleY) * Math.min(1, dt * 14);
+  }
+
+  _hurtPlayer(sourceX, fellOut = false) {
+    const p = this.player;
+    if (p.invulnTimer > 0 && !fellOut) return;
+
+    p.health -= 1;
+    p.invulnTimer = CrystalCavern.CONFIG.PLAYER.INVULN_TIME;
+    this.audio.playHurt();
+    this._triggerShake(0.22, 8);
+    this._spawnBurst(p.cx, p.cy, '#fb7185', 14, 300);
+    this._updateHUD();
+
+    if (p.health <= 0) {
+      this.state = 'gameOver';
+      this.ui.gameoverStats.textContent = `Score: ${this.totalScore + this.score} • Level ${this.level.id}`;
+      this._showOverlay('gameOver');
+      return;
+    }
+
+    if (fellOut) {
+      p.x = this.level.spawn.x;
+      p.y = this.level.spawn.y;
+      p.vx = 0;
+      p.vy = 0;
+    } else {
+      const knockDir = p.cx >= sourceX ? 1 : -1;
+      p.vx = knockDir * 240;
+      p.vy = -360;
+    }
+  }
+
+  _checkPortalUnlock() {
+    if (!this.portalUnlocked && this.crystals.every((c) => c.collected)) {
+      this.portalUnlocked = true;
+      this.audio.playPortalUnlock();
+      this._spawnBurst(
+        this.portal.x + this.portal.w * 0.5,
+        this.portal.y + this.portal.h * 0.5,
+        this.level.theme.portalColor,
+        28
+      );
+      this.floatingTexts.push(
+        new CrystalCavern.FloatingText(
+          this.portal.x + this.portal.w * 0.5,
+          this.portal.y - 12,
+          'PORTAL OPEN!',
+          this.level.theme.crystalCore
+        )
+      );
+    }
+  }
+
+  _handleLevelClear() {
+    this.audio.playLevelClear();
+    const isFinalLevel = this.levelIndex >= CrystalCavern.LEVELS.length - 1;
+    if (isFinalLevel) {
+      this.totalScore += this.score;
+      this.state = 'victory';
+      this.ui.victoryStats.textContent = `Final Score: ${this.totalScore}`;
+      this._showOverlay('victory');
+    } else {
+      this.state = 'levelComplete';
+      this.ui.levelClearTitle.textContent = `${this.level.name} Cleared!`;
+      this.ui.levelClearStats.textContent = `Level Score: ${this.score} • Ready for Amethyst Spire`;
+      this._showOverlay('levelComplete');
+    }
+  }
+
+  _triggerShake(duration, intensity) {
+    this.shakeTime = Math.max(this.shakeTime, duration);
+    this.shakeIntensity = Math.max(this.shakeIntensity, intensity);
+  }
+
+  _spawnBurst(x, y, color, count, gravity = 120) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 60 + Math.random() * 140;
+      this.particles.push(
+        new CrystalCavern.Particle(
+          x,
+          y,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed,
+          2 + Math.random() * 3,
+          color,
+          0.35 + Math.random() * 0.35,
+          gravity
+        )
+      );
+    }
+  }
+
+  _aabb(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+};
