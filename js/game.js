@@ -683,9 +683,10 @@ CrystalCavern.Game = class Game {
         localStorage.setItem('crystal_cavern_l2_unlocked', '1');
       } catch (_) {}
       this._updateLevel2Card();
+      const collected = this.crystals.filter((c) => c.collected).length;
       this.state = 'levelComplete';
       this.ui.levelClearTitle.textContent = `${this.level.name} Cleared!`;
-      this.ui.levelClearStats.textContent = `Level Score: ${this.score} • Level 2 Unlocked!`;
+      this.ui.levelClearStats.textContent = `Status: Complete • Crystals: ${collected}/${this.crystals.length} • Score: ${this.score}`;
       this._showOverlay('levelComplete');
     }
   }
