@@ -110,6 +110,34 @@ html, body {
   justify-content: center;
 }
 
+.hud-dash {
+  gap: 6px;
+  padding: 6px 10px;
+}
+
+.dash-icon {
+  color: var(--accent-violet);
+  font-size: 0.85rem;
+}
+
+.dash-bar {
+  width: 44px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(51, 65, 85, 0.85);
+  overflow: hidden;
+  display: inline-block;
+}
+
+.dash-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22d3ee, #c084fc);
+  transition: width 0.08s linear;
+}
+
 .heart {
   display: inline-block;
   width: 14px;

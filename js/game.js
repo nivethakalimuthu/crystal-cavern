@@ -44,6 +44,7 @@ CrystalCavern.Game = class Game {
       hud: document.getElementById('hud'),
       health: document.getElementById('hud-health'),
       crystalsText: document.getElementById('hud-crystals-text'),
+      dashFill: document.getElementById('hud-dash-fill'),
       levelText: document.getElementById('hud-level-text'),
       scoreText: document.getElementById('hud-score-text'),
       btnMute: document.getElementById('btn-mute'),
@@ -328,6 +329,13 @@ CrystalCavern.Game = class Game {
 
     // 2. Update player physics & collision
     this._updatePlayer(dt, flags);
+
+    // Update dash charge bar smoothly
+    if (this.ui.dashFill) {
+      const maxCd = this.levelDashCooldown || CrystalCavern.CONFIG.PLAYER.DASH_COOLDOWN;
+      const pct = Math.max(0, Math.min(100, (1 - this.player.dashCooldown / maxCd) * 100));
+      this.ui.dashFill.style.width = `${pct}%`;
+    }
 
     // 3. Update collectibles
     for (const c of this.crystals) {
